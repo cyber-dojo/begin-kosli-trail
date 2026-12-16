@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 
 # Tests that this action gets its Kosli CLI from cyber-dojo/setup-kosli-cli
-# and, with kosli_service_account named, its Kosli credentials from
-# cyber-dojo/kosli-credentials, which owns the OIDC exchange for every
-# cyber-dojo job. The exchange is the step straight after the CLI setup, so the
-# token is fresh for the Kosli steps that follow. With none named,
-# KOSLI_API_TOKEN is left to the caller.
+# and its Kosli credentials from cyber-dojo/kosli-credentials, which owns the
+# OIDC exchange for every cyber-dojo job, for the required
+# kosli_service_account. The exchange is the step straight after the CLI
+# setup, so the token is fresh for the Kosli steps that follow. No caller's
+# KOSLI_API_TOKEN is used.
 #
 # These tests read the YAML only. Whether Kosli accepts the exchange is shown
 # by a real run of a calling repository's workflow.
@@ -16,10 +16,10 @@ source "${my_dir}/../bin/lib-yq.sh"
 
 readonly ACTION='action.yml'
 
-test_the_action_takes_an_optional_service_account_input()
+test_the_action_takes_a_required_service_account_input()
 {
   assertEquals \
-    '{"required":false,"default":""}' \
+    '{"required":true,"default":null}' \
     "$(query "${ACTION}" '.inputs.kosli_service_account | {required, default}')"
 }
 
@@ -32,7 +32,7 @@ test_the_action_first_sets_up_the_cli_and_then_its_credentials()
       with: {version: "${{ inputs.cli_version }}"}
     },
     {
-      if: "${{ github.ref == '"'refs/heads/main'"' && inputs.kosli_service_account != '"''"' }}",
+      if: "${{ github.ref == '"'refs/heads/main'"' }}",
       uses: "cyber-dojo/kosli-credentials@main",
       with: {kosli_service_account: "${{ inputs.kosli_service_account }}"}
     }
