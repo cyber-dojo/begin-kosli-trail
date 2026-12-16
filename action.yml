@@ -1,10 +1,12 @@
 name: Begin Kosli Trail
 description: ''
 
-# Relies on three env-vars set in callers context
+# Relies on four env-vars set in callers context
+# KOSLI_HOST
 # KOSLI_ORG
 # KOSLI_FLOW
 # KOSLI_TRAIL
+# and on KOSLI_API_TOKEN too, unless kosli_service_account is named.
 
 inputs:
   cli_version:
@@ -26,14 +28,24 @@ inputs:
     required: false
     default: ""
 
+  kosli_service_account:
+    description: >
+      Kosli service account to act as, eg ci-reporter. Passed to
+      cyber-dojo/setup-kosli-cli, which exchanges the job's GitHub identity
+      token for a Kosli token; the job needs `permissions: id-token: write`.
+      Empty leaves KOSLI_API_TOKEN to the caller.
+    required: false
+    default: ""
+
 runs:
   using: "composite"
   steps:
     - name: Setup Kosli CLI
       if: ${{ github.ref == 'refs/heads/main' }}
-      uses: kosli-dev/setup-cli-action@v5
+      uses: cyber-dojo/setup-kosli-cli@main
       with:
         version: ${{ inputs.cli_version }}
+        kosli_service_account: ${{ inputs.kosli_service_account }}
 
     - name: Create Kosli Flow
       if: ${{ github.ref == 'refs/heads/main' }}
