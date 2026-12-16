@@ -41,7 +41,7 @@ Every trail of a build Flow deploys on success, so every trail is a release,
 and these two tags make Kosli list each trail's SBOM vulnerabilities as one.
 
 `kosli_service_account` is optional, eg `ci-reporter`. It is passed to
-`cyber-dojo/setup-kosli-cli`, which exchanges the job's GitHub identity token
+`cyber-dojo/kosli-credentials`, which exchanges the job's GitHub identity token
 for a five-minute Kosli token on every host in `KOSLI_HOST`, so the job needs
 no Kosli secret. The job needs `permissions: id-token: write`, and no `env:`
 block may set `KOSLI_API_TOKEN`, since one could hide the exchanged token.

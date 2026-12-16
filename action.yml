@@ -31,7 +31,7 @@ inputs:
   kosli_service_account:
     description: >
       Kosli service account to act as, eg ci-reporter. Passed to
-      cyber-dojo/setup-kosli-cli, which exchanges the job's GitHub identity
+      cyber-dojo/kosli-credentials, which exchanges the job's GitHub identity
       token for a Kosli token; the job needs `permissions: id-token: write`.
       Empty leaves KOSLI_API_TOKEN to the caller.
     required: false
@@ -45,6 +45,11 @@ runs:
       uses: cyber-dojo/setup-kosli-cli@main
       with:
         version: ${{ inputs.cli_version }}
+
+    - name: Configure Kosli credentials
+      if: ${{ github.ref == 'refs/heads/main' && inputs.kosli_service_account != '' }}
+      uses: cyber-dojo/kosli-credentials@main
+      with:
         kosli_service_account: ${{ inputs.kosli_service_account }}
 
     - name: Create Kosli Flow
