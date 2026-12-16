@@ -5,7 +5,6 @@ Requires a `.kosli.yml` template file and the following environment-variables:
 - KOSLI_ORG
 - KOSLI_FLOW
 - KOSLI_TRAIL
-- KOSLI_API_TOKEN, unless `kosli_service_account` is given
 
 
 Typical use is as follows:
@@ -29,6 +28,7 @@ jobs:
           flow_description: "Diff files from two traffic-lights"
           flow_tags: |
             env=aws-beta
+          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 ...
 ```
 
@@ -40,7 +40,7 @@ A `kind=build` tag also sets `ships-releases=true` and `release-trails=*`.
 Every trail of a build Flow deploys on success, so every trail is a release,
 and these two tags make Kosli list each trail's SBOM vulnerabilities as one.
 
-`kosli_service_account` is optional, eg `ci-reporter`. It is passed to
+`kosli_service_account` is required, eg `ci-reporter`. It is passed to
 `cyber-dojo/kosli-credentials`, which exchanges the job's GitHub identity token
 for a five-minute Kosli token on every host in `KOSLI_HOST`, so the job needs
 no Kosli secret. The job needs `permissions: id-token: write`, and no `env:`
